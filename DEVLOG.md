@@ -15,6 +15,16 @@ Template:
 
 ---
 
+## 2026-12-07: Prep 2 — Networking
+
+**Did:** served a test page with `python3 -m http.server`, then read the full exchange with `curl -v`. Sent a hand-typed `GET / HTTP/1.1` through `nc` and got `HTTP/1.0 200 OK` back. Compared a server bound to all addresses with one bound to `127.0.0.1`, saw NAT with private vs public IP, and traced `open.spotify.com` with `dig`. Raw outputs are in `docs/notes/prep-2-networking.md`.
+**Learned:**
+- HTTP is plain text over TCP: request line, headers, an empty line. `>` in `curl -v` is what I sent, `<` is the reply, `*` is curl's notes.
+- Bind address decides who can connect. Via my Wi-Fi IP, `*:8000` gave `200` but `127.0.0.1:8001` gave `000` (connection refused). That's why the emulator (`10.0.2.2`) can reach a dev server a real phone can't.
+- `open.spotify.com` is a CNAME to Fastly's CDN with 4 `A` records. The TTL is 300 s at Spotify's name server, and Google's cached copy counts it down.
+**Stuck on:** `dig +trace spotify.com` stopped after one line on my network. I walked the tree by hand with `dig +norecurse @<server>`: root → `.com` servers → Spotify's `nsone.net` servers → the CNAME.
+**Next:** Prep 3. First tick Prep 2 in the Progress tracker.
+
 ## 2026-11-24: Prep 1 — Terminal and Git
 
 **Did:** made an SSH key for GitHub (ed25519, in `~/.ssh/id_ed25519`). Installed `gh` and `jq` with Homebrew, then logged in with `gh auth login` over SSH. Started the `docs/git-workflow` branch with `docs/git-workflow.md` and a PR template (`.github/pull_request_template.md`).
