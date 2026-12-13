@@ -15,6 +15,16 @@ Template:
 
 ---
 
+## 2026-12-13: Prep 3 — Docker fundamentals
+
+**Did:** built `docker-compose.yaml` with Postgres 18 and Adminer, a named volume (`riff_pgdata`) and a `pg_isready` healthcheck. Both ports are published on `127.0.0.1` only (5432 for Postgres, 8081 for Adminer). Secrets live in `.env` (git-ignored), with `.env.example` committed. Installed `psql` with `brew install libpq`, created an `artist` table with 3 rows, and checked it in Adminer. Ran `docker compose down` then `up -d`: the db log said `Skipping initialization` and the same 3 artists came back. My Q&A is in `docs/notes/prep-3-docker.md`.
+**Learned:**
+- Why the data survived: deleting a container also deletes its container layer, so anything written only there is gone (the `pg-temp` test proved it). Postgres writes to the named volume `riff_pgdata` instead. `docker compose down` removes the containers and the network but keeps named volumes, so the new `db` container mounted the same volume and found the database. Only `down -v` deletes the volume, and the data with it.
+- `ports: "127.0.0.1:5432:5432"` = Mac IP : Mac port : container port. Adminer goes on Mac 8081 because Spring Boot needs Mac 8080 from Day 2.
+- Inside the Compose network every container has its own `localhost`, so Adminer reaches Postgres by service name (`db:5432`) through Docker's DNS. My Mac is outside that network and uses the published port, `localhost:5432`.
+**Stuck on:** `docker compose config` failed with `volumes must be a mapping`. I had written `pgdata` without the colon under `volumes:`. `pgdata:` with nothing below it is a key with an empty value, which means a volume with default settings.
+**Next:** Prep 4. First tick Prep 3 in the Progress tracker.
+
 ## 2026-12-07: Prep 2 — Networking
 
 **Did:** served a test page with `python3 -m http.server`, then read the full exchange with `curl -v`. Sent a hand-typed `GET / HTTP/1.1` through `nc` and got `HTTP/1.0 200 OK` back. Compared a server bound to all addresses with one bound to `127.0.0.1`, saw NAT with private vs public IP, and traced `open.spotify.com` with `dig`. Raw outputs are in `docs/notes/prep-2-networking.md`.
